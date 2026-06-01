@@ -1,0 +1,230 @@
+<html>
+<head>
+<title>CGPA Calculator</title>
+
+<style>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #696969, #000000);
+    padding: 20px;
+}
+
+.container{
+    width: 100%;
+    max-width: 500px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 25px;
+    color: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle{
+    text-align: center;
+    margin-bottom: 25px;
+    opacity: 0.9;
+}
+
+label{
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+select, input{
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #ffffff;
+    color: #222222; 
+}
+
+button{
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #18d0ff;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover{
+    transform: scale(1.02);
+}
+
+#semesterInputs{
+    margin-top: 15px;
+}
+
+.result{
+    text-align: center;
+    margin-top: 25px;
+    font-size: 38px;
+    font-weight: bold;
+}
+
+hr{
+    margin: 25px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.planner-title{
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+#plannerResult{
+    margin-top: 15px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎓Smart CGPA Calculator </h1>
+    <p class="subtitle">Calculate your CGPA instantly for up to 8 semesters</p>
+
+    <label for="semesterCount">Select Number of Semesters</label>
+    <select id="semesterCount" onchange="generateInputs()">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+    </select>
+
+    <div id="semesterInputs"></div>
+
+    <button onclick="calculateCGPA()">Calculate CGPA</button>
+
+    <div class="result" id="cgpaResult">CGPA: 0.00</div>
+
+    <hr>
+
+    <h2 class="planner-title">🎯 CGPA Improvement Planner </h2>
+
+    <input type="number" id="targetCGPA" step="0.01" placeholder="Enter Target CGPA">
+
+    <button onclick="calculateTarget()">
+        Calculate Required SGPA
+    </button>
+
+    <div id="plannerResult"></div>
+
+</div>
+
+<script>
+generateInputs();
+
+function generateInputs(){
+    const count = document.getElementById("semesterCount").value;
+    const container = document.getElementById("semesterInputs");
+
+    container.innerHTML = "";
+
+    for(let i = 1; i <= count; i++){
+        container.innerHTML += `
+        <input type="number"
+               step="0.01"
+               min="0"
+               max="10"
+               class="sgpa"
+               placeholder="Semester ${i} SGPA">
+        `;
+    }
+}
+
+function calculateCGPA(){
+    const inputs = document.querySelectorAll(".sgpa");
+
+    let total = 0;
+    let count = 0;
+
+    inputs.forEach(input => {
+        if(input.value.trim() !== ""){
+            total += parseFloat(input.value);
+            count++;
+        }
+    });
+
+    if(count === 0){
+        alert("Please enter at least one SGPA value.");
+        return;
+    }
+
+    let cgpa = total / count;
+    document.getElementById("cgpaResult").innerHTML = `CGPA: ${cgpa.toFixed(2)}`;
+}
+
+function calculateTarget(){
+    const totalSemesters = 8;
+    const completedSemesters = parseInt(document.getElementById("semesterCount").value);
+    const targetInput = document.getElementById("targetCGPA").value;
+
+    if (!targetInput) {
+        document.getElementById("plannerResult").innerHTML = "Please enter a target CGPA.";
+        return;
+    }
+
+    const target = parseFloat(targetInput);
+    const inputs = document.querySelectorAll(".sgpa");
+    let sum =0;
+    inputs.forEach(input => {
+        const val = input.value.trim();
+        sum += val ? parseFloat(val) : 0;
+    });
+
+    const remaining = totalSemesters - completedSemesters;
+
+    if(remaining <= 0){
+        document.getElementById("plannerResult").innerHTML = "All 8 semesters completed.";
+        return;
+    }
+
+    const required = ((target * totalSemesters) - sum) / remaining;
+
+    if(isNaN(required) || required > 10){
+        document.getElementById("plannerResult").innerHTML = "Target CGPA is not achievable.";
+    } else if (required < 0) {
+        document.getElementById("plannerResult").innerHTML = "You've already surpassed this target benchmark!";
+    } else {
+        document.getElementById("plannerResult").innerHTML = 
+        `You need an average SGPA of <b>${required.toFixed(2)}</b> in the remaining semesters.`;
+    }
+}
+</script>
+
+</body>
+</html>
